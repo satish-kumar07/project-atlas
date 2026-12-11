@@ -141,9 +141,9 @@ class SegmenterTracker:
         if x2 <= x1 + 2 or y2 <= y1 + 2:
             return
 
-        # Focus on inner 60% of bbox to avoid background border contamination
-        dx = int((x2 - x1) * 0.2)
-        dy = int((y2 - y1) * 0.2)
+        # Focus on inner 50% of bbox to avoid background/skin border contamination
+        dx = int((x2 - x1) * 0.25)
+        dy = int((y2 - y1) * 0.25)
         ix1, iy1 = x1 + dx, y1 + dy
         ix2, iy2 = max(ix1 + 2, x2 - dx), max(iy1 + 2, y2 - dy)
         patch = frame[iy1:iy2, ix1:ix2]
@@ -154,8 +154,9 @@ class SegmenterTracker:
         self._hsv_hist = hist
 
         lab_patch = cv2.cvtColor(patch, cv2.COLOR_BGR2LAB).astype(np.float32)
-        self._lab_mean = np.mean(lab_patch.reshape(-1, 3), axis=0)
-        self._lab_std = np.maximum(np.std(lab_patch.reshape(-1, 3), axis=0), np.array([12.0, 10.0, 10.0]))
+        flat_lab = lab_patch.reshape(-1, 3)
+        self._lab_mean = np.median(flat_lab, axis=0)
+        self._lab_std = np.maximum(np.std(flat_lab, axis=0), np.array([10.0, 8.0, 8.0]))
 
         self._last_centroid = ((x1 + x2) * 0.5, (y1 + y2) * 0.5)
         self._last_bbox = (x1, y1, x2 - x1, y2 - y1)
@@ -193,8 +194,8 @@ class SegmenterTracker:
 
         lab_roi = cv2.cvtColor(roi, cv2.COLOR_BGR2LAB).astype(np.float32)
         z_dist = np.sqrt(np.sum(((lab_roi - self._lab_mean) / self._lab_std) ** 2, axis=2))
-        lab_mask = (z_dist < 2.8).astype(np.uint8) * 255
-        bp_mask = (backproj > 35).astype(np.uint8) * 255
+        lab_mask = (z_dist < 2.2).astype(np.uint8) * 255
+        bp_mask = (backproj > 60).astype(np.uint8) * 255
         combined_roi = cv2.bitwise_and(lab_mask, bp_mask)
 
         full_raw = np.zeros((h, w), dtype=np.uint8)

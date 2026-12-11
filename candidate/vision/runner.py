@@ -109,7 +109,7 @@ def run_pipeline(
 
             if display:
                 try:
-                    cv2.imshow("PROJECT ATLAS — Level 3 Vision", vis)
+                    cv2.imshow("PROJECT ATLAS - Level 3 Vision", vis)
                     if cv2.waitKey(1) & 0xFF == ord("q"):
                         break
                 except cv2.error:
