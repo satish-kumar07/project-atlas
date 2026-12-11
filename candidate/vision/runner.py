@@ -108,14 +108,24 @@ def run_pipeline(
             writer.write(vis)
 
             if display:
-                cv2.imshow("PROJECT ATLAS — Level 3 Vision", vis)
-                if cv2.waitKey(1) & 0xFF == ord("q"):
-                    break
+                try:
+                    cv2.imshow("PROJECT ATLAS — Level 3 Vision", vis)
+                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                        break
+                except cv2.error:
+                    print(
+                        "[WARN] OpenCV GUI display unavailable (headless OpenCV build); "
+                        "continuing without window preview (saving annotated.mp4 & tracks.jsonl)."
+                    )
+                    display = False
 
     if writer is not None:
         writer.release()
     if display:
-        cv2.destroyAllWindows()
+        try:
+            cv2.destroyAllWindows()
+        except cv2.error:
+            pass
     return tracks_path
 
 
